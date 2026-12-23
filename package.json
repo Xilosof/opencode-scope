@@ -1,0 +1,51 @@
+{
+  "name": "opencode-scope",
+  "version": "0.1.0",
+  "description": "See what the agent is doing: live tool-call icons, a clickable minimap, subagent cards and a context breakdown for the OpenCode terminal UI.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Xilosof/opencode-scope.git"
+  },
+  "bugs": "https://github.com/Xilosof/opencode-scope/issues",
+  "homepage": "https://github.com/Xilosof/opencode-scope#readme",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "tui",
+    "minimap",
+    "terminal"
+  ],
+  "exports": {
+    "./tui": "./src/tui.tsx"
+  },
+  "files": [
+    "src",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.ts\"",
+    "check": "npm run typecheck && npm test"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": "^2.6.0"
+  },
+  "peerDependenciesMeta": {
+    "@opencode/plugin": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.6.6",
+    "@opentui/core": "0.9.19",
+    "@opentui/solid": "0.9.19",
+    "@types/node": "^24.0.0",
+    "solid-js": "^1.9.0",
+    "typescript": "^5.9.0"
+  }
+}
