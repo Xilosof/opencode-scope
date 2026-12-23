@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { groupBuckets, splitCells } from "../src/lib/context-groups.ts"
-import { ago, compact, cut, duration, fit, preciseDuration } from "../src/lib/text.ts"
+import { ago, compact, cut, duration, fit, preciseDuration, rounded } from "../src/lib/text.ts"
 
 test("text helpers", () => {
   assert.equal(cut("привет", 4), "при…")
@@ -9,6 +9,7 @@ test("text helpers", () => {
   assert.deepEqual([5_000, 62_000, 3_900_000].map(duration), ["5s", "1m 02s", "1h 05m"])
   assert.deepEqual([450, 3400, 125_000, -1].map(preciseDuration), ["450ms", "3.4s", "2m 05s", ""])
   assert.deepEqual([999, 58_165, 2_500_000].map(compact), ["999", "58.2K", "2.5M"])
+  assert.deepEqual([640, 5_300, 200_000, 999_900, 1_050_000].map(rounded), ["640", "5K", "200K", "1M", "1.1M"])
   assert.deepEqual([10_000, 7_200_000, 200_000_000].map((ms) => ago(0, ms)), ["now", "2h", "2d"])
 })
 

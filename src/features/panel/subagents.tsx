@@ -6,8 +6,8 @@ import { sessionItems } from "../../lib/activity.ts"
 import { hex, mix, pulse } from "../../lib/color.ts"
 import { COLOR } from "../../lib/icons.ts"
 import { strip, type Born, type Cell } from "../../lib/strip.ts"
-import { cut, duration, oneLine } from "../../lib/text.ts"
-import { colors, frameOf, Line, row, useNow, WIDTH } from "./parts.tsx"
+import { cut, duration, fit, oneLine, rounded, size } from "../../lib/text.ts"
+import { colors, contextUsage, frameOf, Line, row, useNow, WIDTH } from "./parts.tsx"
 
 const FINISHED_SHOWN = 3
 const COMPACT_FROM = 4
@@ -68,7 +68,7 @@ export function SubagentsBlock(props: { app: App; sessionID: string; current?: s
     return (job?.kind === "subagent" && job.description) || named || session?.agent || "subagent"
   }
 
-  function Card(card: { id: string; odd: boolean }) {
+  function Card(card: { id: string }) {
     // OpenCode neither stores nor updates messages of a session nobody asked for.
     if (!requested.has(card.id)) {
       requested.add(card.id)
@@ -91,56 +91,77 @@ export function SubagentsBlock(props: { app: App; sessionID: string; current?: s
     }
     const [hover, setHover] = createSignal(false)
     const background = () => {
-      const { base: panel, high } = app.context.theme.background.raised
-      // Compact cards touch, so every other one is darker.
-      const own = compact() && card.odd ? mix(panel, high, 0.35) : high
-      return hover() ? mix(own, color.base(), 0.06) : own
+      const { high } = app.context.theme.background.raised
+      return hover() ? mix(high, color.base(), 0.06) : high
     }
     const alive = () => mix(color.faint(), accent, 0.4 + 0.6 * pulse(now(), app.animate()))
     const started = () => session()!.time.busy ?? session()!.time.created
+    const usage = createMemo(() => contextUsage(app, card.id))
+    /** "5K / 200K", the caption of the line under the card. It ends the card's last row. */
+    const filled = () => {
+      const { used, limit } = usage() ?? {}
+      if (used === undefined) return ""
+      return limit ? `${rounded(used)} / ${rounded(limit)}` : rounded(used)
+    }
+    const beside = () => CARD - (filled() ? size(filled()) + 1 : 0)
+    const caption = (): Cell => [filled() ? ` ${filled()}` : "", color.muted()]
+    // A thin line under the card shows how full the subagent's context is. The rest of its row is the gap.
+    const gauge = (): Cell[] => {
+      const { used = 0, limit } = usage() ?? {}
+      const share = limit ? Math.min(1, used / limit) : 0
+      const cells = share > 0 ? Math.max(1, Math.round(share * WIDTH)) : 0
+      return [
+        ["▔".repeat(cells), color.level(share)],
+        ["▔".repeat(WIDTH - cells), mix(app.context.theme.background.raised.high, color.muted(), 0.3)],
+      ]
+    }
     return (
       <Show when={session()}>
-        <box
-          border={["left"]}
-          borderStyle="heavy"
-          borderColor={alive()}
-          backgroundColor={background()}
-          paddingLeft={1}
-          paddingRight={1}
-          onMouseUp={() => open(card.id)}
-          onMouseOver={() => setHover(true)}
-          onMouseOut={() => setHover(false)}
-        >
-          <Line
-            cells={row(
-              {
-                icon: [app.icons().glyph.agent, alive()],
-                label: [title(card.id), card.id === props.current ? accent : color.base()],
-                right: [duration(now() - started()), color.muted()],
-              },
-              CARD,
-            )}
-          />
-          <Show when={items().length > 0}>
+        <box>
+          <box
+            border={["left"]}
+            borderStyle="heavy"
+            borderColor={alive()}
+            backgroundColor={background()}
+            paddingLeft={1}
+            paddingRight={1}
+            onMouseUp={() => open(card.id)}
+            onMouseOver={() => setHover(true)}
+            onMouseOut={() => setHover(false)}
+          >
             <Line
-              cells={strip({
-                items: items(),
-                born,
-                now: now(),
-                width: CARD,
-                bg: background(),
-                separator: color.faint(),
-                icons: app.icons(),
-                animate: app.animate(),
-                spinner: true,
-              })}
+              cells={row(
+                {
+                  icon: [app.icons().glyph.agent, alive()],
+                  label: [title(card.id), card.id === props.current ? accent : color.base()],
+                  right: [duration(now() - started()), color.muted()],
+                },
+                CARD,
+              )}
             />
-          </Show>
-          <Show when={!compact()}>
-            <text wrapMode="none" fg={color.muted()}>
-              {cut(oneLine(action()), CARD)}
-            </text>
-          </Show>
+            <Show when={items().length > 0 || (compact() && filled())}>
+              <Line
+                cells={[
+                  ...strip({
+                    items: items(),
+                    born,
+                    now: now(),
+                    width: compact() ? beside() : CARD,
+                    bg: background(),
+                    separator: color.faint(),
+                    icons: app.icons(),
+                    animate: app.animate(),
+                    spinner: true,
+                  }),
+                  ...(compact() ? [caption()] : []),
+                ]}
+              />
+            </Show>
+            <Show when={!compact()}>
+              <Line cells={[[fit(oneLine(action()), beside()), color.muted()], caption()]} />
+            </Show>
+          </box>
+          <Line cells={gauge()} />
         </box>
       </Show>
     )
@@ -180,10 +201,10 @@ export function SubagentsBlock(props: { app: App; sessionID: string; current?: s
             [running().length > 0 ? `  ${running().length} running` : "", color.muted()],
           ]}
         />
-        <box gap={1} marginTop={running().length > 0 ? 1 : 0}>
+        <box marginTop={running().length > 0 ? 1 : 0}>
           <Show when={running().length > 0}>
-            <box gap={compact() ? 0 : 1}>
-              <For each={running()}>{(id, index) => <Card id={id} odd={index() % 2 === 1} />}</For>
+            <box>
+              <For each={running()}>{(id) => <Card id={id} />}</For>
             </box>
           </Show>
           <Show when={finished().length > 0}>

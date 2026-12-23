@@ -41,3 +41,7 @@ export function ago(time: number, now = Date.now()) {
 
 export const compact = (value: number) =>
   value >= 1e6 ? `${(value / 1e6).toFixed(1)}M` : value >= 1000 ? `${(value / 1000).toFixed(1)}K` : String(value)
+
+/** Like `compact` without the fraction, for tight places. */
+export const rounded = (value: number) =>
+  value >= 999_500 ? `${+(value / 1e6).toFixed(1)}M` : value >= 1000 ? `${Math.round(value / 1000)}K` : String(value)

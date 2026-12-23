@@ -25,7 +25,7 @@ Restart OpenCode. On the first start it asks one question about icons. Type `/sc
 | **Activity strip** | An icon for every tool call, in order. The running one pulses, a failed one is red. Hover for the command, file or error and the time it took. |
 | **Minimap** | Your messages and the agent's answers beside the chat. Click to glide there. Ten styles. |
 | **Context bar** | How full the context is, what fills it, and where OpenCode will compact it. Click for the full list. |
-| **Subagents** | A live card per running subagent: its tool calls and what it does right now. Click to open it. |
+| **Subagents** | A live card per running subagent: its tool calls, what it does right now and how full its context is. Click to open it. |
 | **Background jobs** | Running commands with a timer, then their exit code. |
 | **Side panel everywhere** | Also inside subagent sessions, with a way back, and on the start screen, with recent sessions. |
 | **Working tabs** | Vertical tabs show each busy session's tool calls. Turn them on with `"tabs": { "mode": "on", "layout": "vertical" }` in `cli.json`. |

@@ -22,7 +22,28 @@ export function colors(app: App) {
     good: () => theme().text.feedback.success.base,
     warn: () => theme().text.feedback.warning.base,
     bad: () => theme().text.feedback.error.base,
+    /** For a context that is `share` full, 0..1. */
+    level(share: number) {
+      return share >= 0.9 ? this.bad() : share >= 0.7 ? this.warn() : this.good()
+    },
   }
+}
+
+const total = (tokens: any): number =>
+  tokens ? tokens.input + tokens.output + tokens.reasoning + tokens.cache.read + tokens.cache.write : 0
+
+/** Context size after the latest answer; undefined before the first one. The session's messages must be loaded. */
+export function contextUsage({ context: { data } }: App, sessionID: string) {
+  const last = data.session.message
+    .list(sessionID)
+    ?.findLast((message: any) => message.type === "assistant" && total(message.tokens) > 0) as any
+  if (!last) return
+  const model = data.location.model
+    .list(data.session.get(sessionID)?.location)
+    ?.find((item) => item.id === last.model.id && item.providerID === last.model.providerID)
+  const { input, cache } = last.tokens
+  const prompt = input + cache.read + cache.write
+  return { used: total(last.tokens), limit: model?.limit.context, cached: prompt > 0 ? cache.read / prompt : 0 }
 }
 
 /** A line of coloured pieces. Index updates the pieces in place instead of rebuilding them every frame. */

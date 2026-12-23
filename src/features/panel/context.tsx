@@ -6,7 +6,7 @@ import { hex } from "../../lib/color.ts"
 import { groupBuckets, percent, splitCells, type Share } from "../../lib/context-groups.ts"
 import type { Cell } from "../../lib/strip.ts"
 import { compact, cut, size } from "../../lib/text.ts"
-import { colors, ends, Line, WIDTH } from "./parts.tsx"
+import { colors, contextUsage, ends, Line, WIDTH } from "./parts.tsx"
 
 export function ContextBlock(props: { app: App; sessionID: string }) {
   const { context } = props.app
@@ -15,18 +15,7 @@ export function ContextBlock(props: { app: App; sessionID: string }) {
   const [view, setView] = context.storage.store("context-block", { initial: { open: false } })
   const toggle = () => void setView((draft) => void (draft.open = !draft.open)).catch(() => {})
 
-  const usage = createMemo(() => {
-    const last = data.session.message
-      .list(props.sessionID)
-      ?.findLast((message: any) => message.type === "assistant" && total(message.tokens) > 0) as any
-    if (!last) return
-    const model = data.location.model
-      .list(data.session.get(props.sessionID)?.location)
-      ?.find((item) => item.id === last.model.id && item.providerID === last.model.providerID)
-    const { input, cache } = last.tokens
-    const prompt = input + cache.read + cache.write
-    return { used: total(last.tokens), limit: model?.limit.context, cached: prompt > 0 ? cache.read / prompt : 0 }
-  })
+  const usage = createMemo(() => contextUsage(props.app, props.sessionID))
 
   // The server estimates the composition. Ask once per answer, not once per token.
   const [content, setContent] = createSignal<{ shares: Share[]; trigger?: number }>()
@@ -49,7 +38,7 @@ export function ContextBlock(props: { app: App; sessionID: string }) {
   })
 
   const share = () => Math.min(1, usage()!.used / (usage()!.limit || Infinity))
-  const level = () => (share() >= 0.9 ? color.bad() : share() >= 0.7 ? color.warn() : color.good())
+  const level = () => color.level(share())
   const fill = (): Cell[] => {
     const halves = Math.max(1, Math.round(share() * WIDTH * 2))
     const line = "━".repeat(Math.floor(halves / 2)) + (halves % 2 ? "╸" : "")
@@ -124,6 +113,3 @@ export function ContextBlock(props: { app: App; sessionID: string }) {
     </Show>
   )
 }
-
-const total = (tokens: any) =>
-  tokens ? tokens.input + tokens.output + tokens.reasoning + tokens.cache.read + tokens.cache.write : 0

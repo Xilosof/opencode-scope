@@ -159,7 +159,7 @@ export const SETTINGS = [
     key: "subagentCards",
     section: "Side panel",
     title: "Card size",
-    description: "Compact cards drop the current action and the gaps. Auto switches above three running subagents.",
+    description: "Compact cards drop the line with the current action. Auto switches above three running subagents.",
     choices: [
       { value: "auto", label: "Auto" },
       { value: "full", label: "Full" },
