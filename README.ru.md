@@ -15,8 +15,20 @@ opencode plugin add git+https://github.com/Xilosof/opencode-scope.git
 Перезапустите OpenCode. При первом запуске плагин задаст один вопрос про значки. Настройки открывает команда `/scope`.
 
 - **OpenCode** 2.6 или новее. Проверено на 2.6.6 и 2.6.7 в Windows Terminal. На macOS и Linux должно работать, но пока никто не пробовал: [напишите](https://github.com/Xilosof/opencode-scope/issues), как получилось.
-- **Для значков** нужен [Nerd Font](https://www.nerdfonts.com) в терминале. Берите вариант без «Mono» в названии, например *JetBrainsMono Nerd Font*: в вариантах Mono значки очень мелкие. Без такого шрифта выберите обычные символы.
+- **Для значков** нужен [Nerd Font](https://www.nerdfonts.com) в терминале. Берите вариант без «Mono» в названии, например *JetBrainsMono Nerd Font*: в вариантах Mono значки очень мелкие. Без такого шрифта выберите обычные символы. [Как установить шрифт](#установка-шрифта).
 - **Ширина.** Боковая панель появляется, когда рядом с вкладками остаётся больше 120 колонок. Это правило самого OpenCode.
+
+### Установка шрифта
+
+Шрифт влияет только на вид значков. Их рисует терминал, поэтому плагин не может принести шрифт с собой.
+
+1. Поставьте шрифт.
+   - **Windows:** скачайте *JetBrainsMono* на [nerdfonts.com](https://www.nerdfonts.com/font-downloads) и распакуйте. Выделите файлы `JetBrainsMonoNerdFont-Regular`, `-Bold`, `-Italic` и `-BoldItalic`, нажмите правой кнопкой и выберите **Установить**. Файлы с `NerdFontMono` в названии не нужны.
+   - **macOS:** `brew install --cask font-jetbrains-mono-nerd-font`
+   - **Linux:** распакуйте тот же архив в `~/.local/share/fonts` и выполните `fc-cache -f`.
+2. Выберите *JetBrainsMono Nerd Font* в настройках терминала. В Windows Terminal: **Параметры → ваш профиль → Внешний вид → Шрифт**.
+3. Закройте все окна терминала и откройте его заново.
+4. В OpenCode введите `/scope` и поставьте **Icons** в **Nerd Font**.
 
 ## Что внутри
 

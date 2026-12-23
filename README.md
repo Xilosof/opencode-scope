@@ -15,8 +15,20 @@ opencode plugin add git+https://github.com/Xilosof/opencode-scope.git
 Restart OpenCode. On the first start it asks one question about icons. Type `/scope` for settings.
 
 - **OpenCode** 2.6 or newer. Tested with 2.6.6 and 2.6.7 in Windows Terminal. It should work on macOS and Linux, but nobody has tried yet: please [report](https://github.com/Xilosof/opencode-scope/issues) how it goes.
-- **Icons** need a [Nerd Font](https://www.nerdfonts.com) in your terminal. Take a variant without “Mono” in its name, such as *JetBrainsMono Nerd Font*: in the Mono variants the icons are tiny. Without a Nerd Font, choose plain symbols.
+- **Icons** need a [Nerd Font](https://www.nerdfonts.com) in your terminal. Take a variant without “Mono” in its name, such as *JetBrainsMono Nerd Font*: in the Mono variants the icons are tiny. Without a Nerd Font, choose plain symbols. [How to install one](#install-the-font).
 - **Width.** The side panel appears when more than 120 columns remain beside the tabs, the same rule OpenCode uses.
+
+### Install the font
+
+The font only changes how the icons look. The terminal draws them, so the plugin cannot bring its own.
+
+1. Get the font.
+   - **Windows:** download *JetBrainsMono* from [nerdfonts.com](https://www.nerdfonts.com/font-downloads) and unpack it. Select the files `JetBrainsMonoNerdFont-Regular`, `-Bold`, `-Italic` and `-BoldItalic`, right-click and choose **Install**. Skip the files with `NerdFontMono` in the name.
+   - **macOS:** `brew install --cask font-jetbrains-mono-nerd-font`
+   - **Linux:** unpack the same download into `~/.local/share/fonts` and run `fc-cache -f`.
+2. Choose *JetBrainsMono Nerd Font* in your terminal's settings. In Windows Terminal: **Settings → your profile → Appearance → Font face**.
+3. Close all terminal windows and open the terminal again.
+4. In OpenCode, type `/scope` and set **Icons** to **Nerd Font**.
 
 ## What you get
 
